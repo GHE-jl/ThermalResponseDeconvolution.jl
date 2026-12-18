@@ -1,6 +1,6 @@
-# Script that demonstrates the deconvolution of a thermal response function from numerical data. The
-# script reads in the data and reference thermal response function, performs the deconvolution,
-# calculates the RMSE for both temperature and thermal response function, and plots the results.
+# Script that demonstrates the deconvolution of an experimental outlet g-function from numerical data. The
+# script reads in the data and reference outlet g-function, performs the deconvolution,
+# calculates the RMSE for both temperature and outlet g-function, and plots the results.
 
 import Pkg; Pkg.activate(@__DIR__)
 # Pkg.instantiate()
@@ -25,16 +25,16 @@ f = diff([0.0; Tin .- Tout])                # Incremental heat load function (fo
 Texp = Tout .- Tout[1]                      # Experimental temperature response
 
 n = 50                                       # Number of nodes used in the optimization
-ĝ, gOpt = deconvolution(t, f, Texp; n=n, c=2) # Deconvolved thermal response function
+ĝ, gOpt = deconvolution(t, f, Texp; n=n, c=2) # Deconvolved experimental outlet g-function
 T̂ = collect(convolution(f, ĝ))              # Reconstructed temperature response
 
-# Calculate RMSE for temperature and thermal response function
+# Calculate RMSE for temperature and outlet g-function
 rmse_T = rms(T̂ .- Texp)
 rmse_g = rms(ĝ .- gRef)
 println("Temperature RMSE: $(round(rmse_T, digits=3)) [degC]")
-println("Thermal Response Function RMSE: $(round(rmse_g, digits=3)) [-]")
+println("Outlet g-function RMSE: $(round(rmse_g, digits=3)) [-]")
 
-# Calculate the first derivative of the reference and deconvolved thermal response functions
+# Calculate the first derivative of the reference and deconvolved outlet g-functions
 id = set_nodes(length(Texp), n)             # Node indices used in the optimization
 dgRef = diff([0.0; gRef])
 dĝ = diff([0.0; ĝ])

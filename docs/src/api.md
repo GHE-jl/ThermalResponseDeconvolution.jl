@@ -10,7 +10,7 @@ Modules = [ThermalResponseDeconvolution]
 
 ### Deconvolution
 
-- [`deconvolution`](@ref) — recover a thermal response function from paired temperature/heat-load data
+- [`deconvolution`](@ref) — recover an experimental outlet g-function from paired temperature/heat-load data
 - [`set_nodes`](@ref) — log-spaced node indices used by `deconvolution`
 - [`rms`](@ref) — root-mean-square, e.g. for reporting a fit's residual
 

@@ -1,8 +1,10 @@
 # ThermalResponseDeconvolution.jl
 
-*Recover a borehole outlet thermal response function of a ground heat exchanger by deconvolution.*
+These docs follow the latest release on main.
 
-`ThermalResponseDeconvolution.jl` estimates a borehole's thermal response function
+*Recover an experimental outlet g-function of a ground heat exchanger by deconvolution.*
+
+`ThermalResponseDeconvolution.jl` estimates a borehole's experimental outlet g-function
 directly from paired fluid-temperature and heat-load data, by solving a constrained multi-objective
 optimization problem, rather than fitting a physical ground model (as
 [ThermalResponseTest.jl](https://github.com/GHE-jl/ThermalResponseTest.jl) does). Because it makes no ground-model assumption, it applies equally to data
@@ -34,7 +36,7 @@ using ThermalResponseDeconvolution
 f = diff([0.0; Tin .- Tout])
 Texp = Tout .- Tout[1]
 
-ĝ, gOpt = deconvolution(t, f, Texp; n=50, c=2)  # ĝ: thermal response function, gOpt: node values
+ĝ, gOpt = deconvolution(t, f, Texp; n=50, c=2)  # ĝ: experimental outlet g-function, gOpt: node values
 T̂ = collect(convolution(f, ĝ))                  # reconstructed temperature, for validation
 rmse = rms(T̂ .- Texp)                           # Temperature root mean square error
 ```
@@ -53,8 +55,8 @@ rmse = rms(T̂ .- Texp)                           # Temperature root mean square
 | `t` | Time array, starting at 0, with constant time step | s |
 | `f` | Incremental perturbation function, `diff([0; Tin .- Tout])` | degC |
 | `Texp` | Measured temperature variation, `Tout .- Tout[1]` | degC |
-| `ĝ` | Estimated thermal response function, interpolated at every index | - |
-| `gOpt` | Optimized thermal response function values at the node indices, before interpolation | - |
+| `ĝ` | Estimated experimental outlet g-function, interpolated at every index | - |
+| `gOpt` | Optimized experimental outlet g-function values at the node indices, before interpolation | - |
 | `T̂` | Reconstructed temperature variation, `T̂ = convolution(f, ĝ)` | degC |
 | `n` | Number of nodes in the optimization problem | - |
 | `c` | Choice of inequality constraints on `ĝ` (0, 1 or 2) | - |
@@ -64,6 +66,6 @@ rmse = rms(T̂ .- Texp)                           # Temperature root mean square
 `ThermalResponseDeconvolution.jl` is a model-free, standalone alternative to the model-based
 inversion in [ThermalResponseTest.jl](https://github.com/GHE-jl/ThermalResponseTest.jl): the two
 packages solve related but distinct problems and can be used independently or side by side:
-deconvolution recovers the borehole thermal response function itself, while model inversion
+deconvolution recovers the experimental outlet g-function itself, while model inversion
 recovers physical ground properties (e.g. thermal conductivity) from an assumed ground model.
 Neither package depends on the other.

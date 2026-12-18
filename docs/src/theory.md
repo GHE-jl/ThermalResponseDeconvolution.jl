@@ -3,7 +3,7 @@
 ## Problem statement
 
 The forward model relating the incremental perturbation function `f` (also known as an incremental heat load or temperature function) to the temperature
-variation `Texp` is a discrete, non-circular convolution with the thermal response function `g`:
+variation `Texp` is a discrete, non-circular convolution with the experimental outlet g-function `g`:
 
 ```math
 T_{exp} = (f * g)(t).
@@ -29,8 +29,8 @@ so the deviation between two vectors `x` and `y` is `rms(x .- y)`.
 Rather than optimizing one value of `g` per data point (typically thousands of samples),
 the optimization solves for `g` at only `n` log-spaced node indices `τ` ([`set_nodes`](@ref) on
 `1:nData`), giving `ĝ(τ)` then interpolates ([`PCHIPInterpolation.jl`](https://github.com/gerlero/PCHIPInterpolation.jl),
-shape-preserving) onto the full index axis to obtain `ĝ(t)`. Log-spacing matches the thermal
-response function's own behavior: it varies quickly at early times and slowly at late times, so
+shape-preserving) onto the full index axis to obtain `ĝ(t)`. Log-spacing matches the experimental
+outlet g-function's own behavior: it varies quickly at early times and slowly at late times, so
 fewer nodes are needed there.
 
 ## Initial guess
@@ -65,7 +65,7 @@ E = w_1 \, \mathrm{rms}\big(w_a \cdot (T_{conv} - T_{exp})\big) + w_2 \, \mathrm
 where `T_conv` is the temperature reconstructed from the current iterate of `ĝ(t)` by convolution,
 `g'`/`g''` are its first and second discrete derivatives (regularization terms, penalizing
 non-physical oscillation), and `wₐ` is an array weight emphasizing the leading 5% of samples,
-where the response function changes fastest. The scalar weights `w₁, w₂, w₃` are set from the
+where the outlet g-function changes fastest. The scalar weights `w₁, w₂, w₃` are set from the
 initial guess so that the three terms contribute roughly 70%/15%/15% to `E` (Dion et al., 2022, 2024).
 
 ## Constraints
@@ -76,7 +76,7 @@ as linear inequalities:
 - `c = 0`: none.
 - `c = 1`: a positive first derivative (`ĝ(τ)` strictly growing).
 - `c = 2`: adds a negative second derivative past roughly 3 h from the start of the record, where
-  the thermal response function is expected to be concave (`ĝ'(τ)` is strictly decreasing after a node `j`).
+  the experimental outlet g-function is expected to be concave (`ĝ'(τ)` is strictly decreasing after a node `j`).
 
 The constraints are set as linear inequality constraints in the optimization through a matrix formulation such that `A⋅x ≤ 0`, and are defined as:
 

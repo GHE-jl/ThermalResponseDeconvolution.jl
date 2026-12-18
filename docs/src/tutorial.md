@@ -1,7 +1,7 @@
 # Tutorial
 
 This tutorial walks through a complete deconvolution, from raw fluid-temperature and heat-load
-data to a validated thermal response function, using the sample data shipped in `data/`. Every
+data to a validated experimental outlet g-function, using the sample data shipped in `data/`. Every
 function used here is documented in the [API reference](@ref).
 
 ## 1. Load the data
@@ -47,9 +47,9 @@ Texp = Tout .- Tout[1]
 
 ## 4. Validate against the reconstructed temperature
 
-Since `ĝ(t)` is a thermal response function, convolving it back with `f` should reproduce the
+Since `ĝ(t)` is an experimental outlet g-function, convolving it back with `f` should reproduce the
 measured temperature response. This is the standard sanity check, and does not require any
-reference thermal response function to be known:
+reference outlet g-function to be known:
 
 ```julia
 T̂ = collect(convolution(f, ĝ))

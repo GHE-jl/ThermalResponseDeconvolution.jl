@@ -14,7 +14,7 @@ The method implemented in this package is drawn from the following sources.
   non-stationary conditions applied to experimental thermal response test analysis to obtain
   short-term transfer functions. *Science and Technology for the Built Environment*, 30(3), 1–14.
   <https://doi.org/10.1080/23744731.2023.2217729>
-  Source of the multi-objective weighting scheme (`SetWeigth`) balancing the temperature-misfit,
+  Source of the multi-objective weighting scheme (`_set_weights`) balancing the temperature-misfit,
   first-, and second-derivative terms.
 
 - **Dion, G., Pasquier, P., & Marcotte, D.** (2024). Application of deconvolution to

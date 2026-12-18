@@ -7,7 +7,7 @@ using LinearAlgebra: mul!, diagm
 """
     deconvolution(t, f, Texp; n=35, c=2)
 
-Optimization algorithm to recover a thermal response function from paired fluid temperature and
+Optimization algorithm to recover an experimental outlet g-function from paired fluid temperature and
 heat load data, whether collected during a thermal response test (TRT) or from normal GSHP
 operating data. The inputs must have a constant time step for the convolution to be valid. The
 estimated convolved temperature variation can be recovered with `T̂ = convolution(f, ĝ)`.
@@ -21,8 +21,8 @@ estimated convolved temperature variation can be recovered with `T̂ = convoluti
         - 1: Positivity (positive first derivative)
         - 2: Positivity (positive first derivative) + negative second derivative
 # Returns
-    - `ĝ`: Interpolated estimated thermal response function obtained by deconvolution [-]
-    - `gOpt`: Optimized thermal response function values at the node indices, before interpolation
+    - `ĝ`: Interpolated estimated experimental outlet g-function obtained by deconvolution [-]
+    - `gOpt`: Optimized experimental outlet g-function values at the node indices, before interpolation
         (see [`set_nodes`](@ref) to recover their positions) [-]
 # Reference
     - Dion, G., Pasquier, P., & Marcotte, D. (2022). Deconvolution of experimental thermal response
@@ -42,7 +42,7 @@ function deconvolution(t::AbstractVector{<:Real}, f::AbstractVector{<:Real},
     id = set_nodes(nData, n)            # Log-spaced node indices for the optimization problem
     idnodes = Float64.(id)              # Node indices for the optimization problem
 
-    # Initial guess of the thermal response function
+    # Initial guess of the experimental outlet g-function
     g₀ = _deconv_ini(f, idall, Texp)
     g₀i = g₀[id]
 
@@ -71,8 +71,8 @@ function deconvolution(t::AbstractVector{<:Real}, f::AbstractVector{<:Real},
     sol = solve(prob, NLopt.LD_SLSQP(); maxiters=1000)
     gOpt = sol.u
 
-    # Interpolate the optimized node values to obtain the estimated thermal response function at
-    # all indices
+    # Interpolate the optimized node values to obtain the estimated experimental outlet g-function
+    # at all indices
     interp = Interpolator(idnodes, gOpt)
     ĝ = interp.(idall)
 
@@ -118,14 +118,14 @@ end
     _deconv_ini(f, idall, Texp)
 
 Fit `g0(idx) = x1 * E1(x2 / idx)` to the measured temperatures using a derivative-free
-Nelder-Mead search, and return the resulting initial guess of the thermal response function. This
+Nelder-Mead search, and return the resulting initial guess of the experimental outlet g-function. This
 is the 2-parameter exponential-integral fit of Dion et al. (2022, Eq. 20-21). Here E₁ = -expinti(-z).
 # Arguments
     - `f`: Incremental perturbation function [degC].
     - `idall`: All indices of the data points [-].
     - `Texp`: Measured temperature variation [degC].
 # Returns
-    - `g0`: Exponential-integral initial guess of the thermal response function, sampled at every
+    - `g0`: Exponential-integral initial guess of the experimental outlet g-function, sampled at every
         index [-].
 """
 function _deconv_ini(f::Vector{Float64}, idall::Vector{Float64}, Texp::Vector{Float64})
@@ -147,7 +147,7 @@ Set the scalar weights and the array weight of the multi-objective function from
 The scalar weights are set to balance the contributions of the temperature misfit, first- and
 second-derivative terms.
 # Arguments
-    - `g₀`: Initial guess of the thermal response function, sampled at every index [-].
+    - `g₀`: Initial guess of the experimental outlet g-function, sampled at every index [-].
     - `Texp`: Measured temperature variation [degC].
     - `f`: Incremental perturbation function [degC].
 # Returns
@@ -221,9 +221,9 @@ function _const_matrix(t::Vector{Float64}, id::Vector{Int}, c::Integer)
 
     Build the linear inequality constraint matrix for the second constraint (negative second
     derivative) following a finite-difference scheme in matrix form. The constraint is only applied
-    to the section of the thermal response function past roughly 3 h from the start of the record,
+    to the section of the experimental outlet g-function past roughly 3 h from the start of the record,
     as the second derivative is expected to be positive (or varying) in the early part of the
-    thermal response function.
+    experimental outlet g-function.
     # Returns
         - `a2`: Linear inequality constraint matrix for the second constraint [-].
     """
@@ -255,7 +255,7 @@ to express `A * g .<= 0`. This is used to enforce the linear inequality constrai
 optimization problem, where `A` is the linear inequality constraint matrix built by `_const_matrix`.
 # Arguments
     - `res`: Output vector, overwritten in place with `A * u` [-].
-    - `u`: Node values of the thermal response function at the current iterate [-].
+    - `u`: Node values of the experimental outlet g-function at the current iterate [-].
     - `p`: Named tuple of problem parameters, including the constraint matrix `p.A`.
 """
 function _cons_derivative(res, u, p)
@@ -269,14 +269,14 @@ end
 Multi-objective function minimized by the deconvolution: weighted temperature misfit plus first- and
 second-derivative regularization, with the node values `u` interpolated over the full index axis.
 # Arguments
-    - `u`: Node values of the thermal response function at the current iterate [-].
+    - `u`: Node values of the experimental outlet g-function at the current iterate [-].
     - `p`: Named tuple of problem parameters (measured data, incremental perturbation
         function, weights, indices).
 # Returns
     - `e`: Value of the multi-objective function [-].
 """
 function _obj_fun(u, p)
-    # Interpolate the node values to obtain the estimated thermal response function at all indices
+    # Interpolate the node values to obtain the estimated experimental outlet g-function at all indices
     interp = Interpolator(p.idnodes, u)
     g = interp.(p.idall)
 
@@ -285,7 +285,7 @@ function _obj_fun(u, p)
     ddg = diff(dg)
 
     # Calculate the reconstructed temperature response from the convolution of the incremental
-    # perturbation function with the current thermal response function
+    # perturbation function with the current experimental outlet g-function
     Tconv = convolution(p.f, g)
 
     # Calculate the multi-objective function value
