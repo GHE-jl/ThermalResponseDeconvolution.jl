@@ -1,6 +1,6 @@
 name = "ThermalResponseDeconvolution"
 uuid = "42306d8c-6726-495e-80e4-f40f83d40dd5"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["Gabriel-Dion <dion.gabriel100@gmail.com>"]
 
 [deps]
@@ -17,7 +17,7 @@ SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 DSP = "0.8"
 FiniteDiff = "2"
 NLopt = "1"
-Optimization = "4, 5"
+Optimization = "5"
 OptimizationNLopt = "0.3"
 PCHIPInterpolation = "0.2"
 SpecialFunctions = "2"
